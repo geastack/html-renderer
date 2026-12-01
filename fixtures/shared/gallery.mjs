@@ -10,6 +10,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openRenderer } from '../../lib/worker.mjs'
 import { localExecutable } from '../../scripts/local-executable.mjs'
+import { captureCases } from './capture-cases.mjs'
 
 const shared = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(shared, '../..')
@@ -17,6 +18,7 @@ const root = path.resolve(shared, '../..')
 // Each fixture shows its first `pick` entries, or the listed entry ids.
 const groups = [
   ['Basics', [['card'], ['promo']]],
+  ['SVG and PNG capture', Object.keys(captureCases).map((name) => [name])],
   [
     'App share cards',
     [
@@ -67,6 +69,12 @@ const groups = [
 const pages = {
   card: { file: 'card/card.html', width: 480, height: 220 },
   promo: { file: 'promo/promo.html', width: 1200, height: 630 },
+  ...Object.fromEntries(
+    Object.entries(captureCases).map(([name, capture]) => [
+      name,
+      { file: `${name}/${name}.html`, ...capture },
+    ]),
+  ),
 }
 
 const width = 2400
@@ -93,9 +101,13 @@ async function images(name, pick = 1) {
       out: image,
       width: page.width,
       height: page.height,
+      selector: page.selector,
+      transparent: page.transparent,
     })
 
-    return [{ name, image, width: page.width, height: page.height }]
+    const png = readFileSync(image)
+
+    return [{ name, image, width: png.readUInt32BE(16), height: png.readUInt32BE(20) }]
   }
 
   execFileSync(
