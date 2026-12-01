@@ -4,7 +4,7 @@ import { videoTime } from '../lib/video.mjs'
 import { openRenderer, renderFrames, renderVideo } from '../lib/worker.mjs'
 
 const usage =
-  'Usage: gea-html-render page.html --out page.png [--width 1920 --height 1080 --dpr 1 --png-compression fast|compact (Linux)]\n' +
+  'Usage: gea-html-render page.html --out page.png [--width 1920 --height 1080 --dpr 1 --selector SELECTOR --transparent --png-compression fast|compact (Linux)]\n' +
   '       gea-html-render page.html --out page.mp4 --end TIME [--start TIME --fps 60 --quality 8]\n' +
   '       gea-html-render page.html --frames-dir DIR --end TIME [--start TIME --fps 60]'
 
@@ -22,6 +22,8 @@ try {
       fps: { type: 'string' },
       quality: { type: 'string' },
       'png-compression': { type: 'string' },
+      selector: { type: 'string' },
+      transparent: { type: 'boolean' },
       dpr: { type: 'string', default: '1' },
     },
   })
@@ -48,7 +50,15 @@ try {
       throw new Error('DPR must be a positive number')
     }
 
+    if (values.selector !== undefined && !values.selector.trim()) {
+      throw new Error('--selector must be a non-empty CSS selector')
+    }
+
     if (frames || out.toLowerCase().endsWith('.mp4')) {
+      if (values.selector !== undefined || values.transparent) {
+        throw new Error('--selector and --transparent require a single PNG output')
+      }
+
       if (values['png-compression'] !== undefined) {
         throw new Error('--png-compression requires a single PNG output')
       }
@@ -95,7 +105,15 @@ try {
       const renderer = openRenderer(undefined, { pngCompression: values['png-compression'] })
 
       try {
-        await renderer.capture({ input, out, width, height, dpr })
+        await renderer.capture({
+          input,
+          out,
+          width,
+          height,
+          dpr,
+          selector: values.selector,
+          transparent: values.transparent,
+        })
       } finally {
         await renderer.close()
       }

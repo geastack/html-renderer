@@ -63,3 +63,8 @@ encoder uses its Fast setting for `fast` and Balanced for `compact`.
 
 The [benchmark](benchmark/README.md) has its own configs and fixture
 images. Use `GET /health` to check the renderer service.
+
+To capture just an element, send `X-Gea-Capture-Selector: #sticker`. The
+renderer lays the page out in the service viewport and crops the PNG
+to the matched element's border box inside that viewport. Send
+`X-Gea-Transparent: true` to preserve transparency in unpainted areas.
