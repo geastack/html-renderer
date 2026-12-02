@@ -23,6 +23,7 @@ const nodeGlobals = new Set([
   'clearTimeout',
   'setInterval',
   'clearInterval',
+  'performance',
 ])
 const edits = []
 
