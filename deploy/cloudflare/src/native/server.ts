@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { Buffer } from 'node:buffer'
 import { renderHtml } from '../../../../src/render'
 
-declare function capturePng(fast: boolean): Uint8Array
+declare function capturePng(fast: boolean, selector: string, transparent: boolean): Uint8Array
 declare function preparePage(): void
 declare function abortPage(): void
 declare function finishPage(): void
@@ -21,10 +21,24 @@ declare function htmlSetAssetRoot(root: string): void
 
 let mountedInput = ''
 let mountedFast = true
+let mountedSelector = ''
+let mountedTransparent = false
 let mountedPng: Uint8Array = new Uint8Array()
 
-function capture(input: string, reuse: boolean, fast: boolean): Uint8Array {
-  if (reuse && mountedInput === input && mountedFast === fast) {
+function capture(
+  input: string,
+  reuse: boolean,
+  fast: boolean,
+  selector: string,
+  transparent: boolean,
+): Uint8Array {
+  if (
+    reuse &&
+    mountedInput === input &&
+    mountedFast === fast &&
+    mountedSelector === selector &&
+    mountedTransparent === transparent
+  ) {
     return mountedPng
   }
 
@@ -40,11 +54,13 @@ function capture(input: string, reuse: boolean, fast: boolean): Uint8Array {
 
   finishPage()
 
-  const png = capturePng(fast)
+  const png = capturePng(fast, selector, transparent)
 
   if (png.length > 0) {
     mountedInput = input
     mountedFast = fast
+    mountedSelector = selector
+    mountedTransparent = transparent
     mountedPng = png
   }
 
@@ -67,6 +83,16 @@ function serve(): void {
     if (compression !== 'fast' && compression !== 'compact') {
       response.statusCode = 400
       response.end('X-Gea-Png-Compression must be fast or compact')
+
+      return
+    }
+
+    const selector = request.headers['x-gea-capture-selector'] ?? ''
+    const transparent = request.headers['x-gea-transparent'] ?? 'false'
+
+    if (typeof selector !== 'string' || (transparent !== 'true' && transparent !== 'false')) {
+      response.statusCode = 400
+      response.end('Invalid capture selector or transparency setting')
 
       return
     }
@@ -132,7 +158,7 @@ function serve(): void {
 
     startCaptureMetrics()
     try {
-      png = capture(input, reuse, compression === 'fast')
+      png = capture(input, reuse, compression === 'fast', selector, transparent === 'true')
     } catch {
       response.statusCode = 500
       response.end('Capture failed')

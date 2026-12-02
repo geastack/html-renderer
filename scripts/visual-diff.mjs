@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
+import { captureCases } from '../fixtures/shared/capture-cases.mjs'
 import { templateCases, withRenderedPage } from '../fixtures/shared/templates.mjs'
 import { openRenderer } from '../lib/worker.mjs'
 import { localExecutable } from './local-executable.mjs'
@@ -20,6 +21,7 @@ const output = path.join(root, 'dist', 'visual-diff')
 const staticCases = {
   card: { id: 'card', width: 480, height: 220 },
   promo: { id: 'promo', width: 1200, height: 630 },
+  ...captureCases,
 }
 const names = readdirSync(fixtures, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && entry.name !== 'shared')
@@ -37,7 +39,7 @@ function casesFor(name) {
   const page = staticCases[name]
 
   if (page) {
-    return [{ ...page, input: path.join(directory, `${page.id}.html`) }]
+    return [{ ...page, id: name, input: path.join(directory, `${name}.html`) }]
   }
 
   return templateCases(directory).map((entry) => ({ ...entry, directory }))
@@ -84,7 +86,13 @@ function compare(geaFile, reference, diffFile) {
 
   writeFileSync(diffFile, PNG.sync.write(diff))
 
-  return { changed, maxDelta, pixels: browser.width * browser.height }
+  return {
+    changed,
+    maxDelta,
+    pixels: browser.width * browser.height,
+    width: browser.width,
+    height: browser.height,
+  }
 }
 
 const executable = localExecutable(root)
@@ -109,13 +117,21 @@ async function capturePage(name, entry, input) {
   const relative = path.join(name, entry.id)
   const directory = path.join(output, relative)
   const geaFile = path.join(directory, 'gea.png')
-  const { width, height } = entry
+  const { width, height, selector, transparent } = entry
   const result = { fixture: name, id: entry.id, width, height }
 
   mkdirSync(directory, { recursive: true })
 
   try {
-    const gea = await renderer.capture({ input, out: geaFile, width, height, dpr: 1 })
+    const gea = await renderer.capture({
+      input,
+      out: geaFile,
+      width,
+      height,
+      dpr: 1,
+      selector,
+      transparent,
+    })
 
     result.gea = path.join(relative, 'gea.png')
     result.geaMs = gea.ms
@@ -144,11 +160,17 @@ async function capturePage(name, entry, input) {
       }
     })
 
-    reference = await page.screenshot({
+    const screenshotTarget = selector ? page.locator(selector).first() : page
+
+    reference = await screenshotTarget.screenshot({
       animations: 'disabled',
       caret: 'hide',
       // Gea has no default body inset. Preserve any margin the fixture sets explicitly.
-      style: ':where(body) { margin: 0; }',
+      omitBackground: transparent,
+      style:
+        selector && transparent
+          ? ':where(body) { margin: 0; } body { background: transparent !important; }'
+          : ':where(body) { margin: 0; }',
     })
 
     result.chromiumMs = performance.now() - started

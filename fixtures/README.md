@@ -7,8 +7,8 @@ including the gallery itself, was rendered by html-renderer.
 
 ## How they work
 
-`card` and `promo` are plain pages. The others are templates of the kind an app
-or a team generates in bulk, one image per entry in their data:
+`card`, `promo`, and the five SVG and PNG capture fixtures are plain pages.
+The other fixtures are templates that generate one image per entry in their data:
 
 - `template.html` uses `{{key}}` for escaped values and `{{#list}}...{{/list}}`
   to repeat a block, with `{{index}}` as the item's 1-based position. An empty
@@ -154,3 +154,26 @@ The renderer is a prototype. These limits shaped every template here:
 - These work as in a browser: `position: absolute`, `transform: rotate`,
   `opacity`, percentage widths, `text-align`, `align-items`, per-corner radii,
   `border-radius` on images, and gradients with transparent stops.
+
+## SVG and PNG capture
+
+| Fixture | Layout viewport | PNG output | What it shows |
+| --- | --- | --- | --- |
+| [SVG logo](svg-logo) | 360 × 120 | 360 × 120 | A local SVG brand mark in an `<img>` |
+| [SVG illustration](svg-illustration) | 360 × 184 | 360 × 184 | One local SVG displayed at two sizes, with a gradient and a stroked path |
+| [Broadcast overlay](transparent-overlay) | 360 × 200 | 360 × 200 | Full-viewport transparency and a translucent panel |
+| [Product tile](cropped-product) | 384 × 224 | 232 × 116 | A selector crops a tile out of a larger catalog layout |
+| [Sticker](transparent-sticker) | 300 × 208 | 156 × 142 | A cropped SVG sticker with transparent corners |
+
+Render and compare all five with the local build:
+
+```sh
+npm run visual:diff -- svg-logo svg-illustration transparent-overlay cropped-product transparent-sticker
+```
+
+To render the sticker directly with a renderer that supports these options:
+
+```sh
+npx gea-html-render fixtures/transparent-sticker/transparent-sticker.html \
+  --width 300 --height 208 --selector '#sticker' --transparent --out sticker.png
+```
