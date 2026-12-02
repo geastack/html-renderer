@@ -5,6 +5,10 @@ export interface CaptureRequest {
   height?: number
   dpr?: number
   reusePage?: boolean
+  /** Crop to the first matching element’s layout bounds inside the viewport. */
+  selector?: string
+  /** Keep pixels outside painted content transparent. */
+  transparent?: boolean
 }
 
 export interface CaptureResult {

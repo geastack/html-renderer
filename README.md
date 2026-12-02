@@ -139,6 +139,22 @@ single-source local `@font-face` rules, and `@keyframes`. HTML assets resolve
 relative to the HTML file. Font paths resolve relative to their stylesheet.
 Rendering uses Gea's selector, property, layout, animation, and paint support.
 
+The native image loader supports basic local SVG images in `<img>` on
+macOS, Linux, and Windows. Inline SVG uses Gea's SVG elements.
+
+## Capture an element as a transparent PNG
+
+```sh
+npx gea-html-render page.html --selector '#sticker' --transparent --out sticker.png
+```
+
+Width and height set the page's layout viewport. The PNG is cropped to
+the first matching element's border box inside that viewport and includes
+its descendants. `--transparent` preserves alpha in unpainted areas and
+still draws CSS backgrounds defined by the selected content. Omit
+`--selector` for a full-viewport capture. The Node API exposes the same
+options as `capture({ selector, transparent })`.
+
 ## Current limitations
 
 HTML Renderer does not execute page JavaScript or fetch remote assets. It
@@ -160,7 +176,7 @@ gea prerender --app css-animation-showcase --end 5s --fps 30 --out preview.mp4
 
 ## Fixtures
 
-[`fixtures/`](fixtures) holds 27 examples, from a one-line card to share cards,
+[`fixtures/`](fixtures) holds 32 examples, from a one-line card to share cards,
 event badges, a campaign in 6 languages and 4 sizes, sale cards and blog
 covers. Most are templates that render one image per entry in their data. See
 [`fixtures/README.md`](fixtures/README.md) for how to render them.
