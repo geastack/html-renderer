@@ -65,7 +65,6 @@ if (env.GEA_CORE && process.platform === 'win32') {
     ['GEA_HOST_DIR', 'host'],
     ['GEA_ENGINE_DIR', 'engine'],
     ['GEA_ELEMENTS_DIR', 'elements'],
-    ['GEA_GEAOS_PACKAGE_DIR', 'geaos'],
   ]) {
     const local = path.resolve(env.GEA_CORE, '..', name)
 
