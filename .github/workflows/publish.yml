@@ -33,7 +33,7 @@ jobs:
           - runner: windows-2025
             platform: win32-x64
             target: windows
-            ref: 1f2cffffccff46045747b2f0ad91d7fcffd6d5a6
+            ref: 0bd606a2106cb545d0ddee33a7e05776f9ee47ac
     runs-on: ${{ matrix.runner }}
     defaults:
       run:
@@ -47,13 +47,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: geastack/cli
-          ref: 161be2f151ab9665d94d198b4a88a94077789137
+          ref: 0b2a91ed2445931a8baa678cd3389bdadb9c408b
           path: cli
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: geastack/core
-          ref: 416ac2509002c19f00b88841fe324bdc1fa80f75
+          ref: 683207efd0a560f78bd012fed6710283ee3ac0da
           path: core
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: geastack/compiler
-          ref: f04111070e581b83817a4e74b0226f47b300f2a9
+          ref: 1b5e49879ddce40d1b7b2ad679e378080bb7ce46
           path: compiler
           persist-credentials: false
       - uses: actions/setup-node@v4

@@ -67,17 +67,9 @@ function capture(
   return png
 }
 
-// Milliseconds on Node's monotonic clock. Both this program's hosts declare a
-// global `performance`, and the compiler cannot give the name to one of them.
-function clock(): number {
-  const [seconds, nanoseconds] = process.hrtime()
-
-  return seconds * 1000 + nanoseconds / 1e6
-}
-
 function serve(): void {
   createServer((request, response) => {
-    const started = clock()
+    const started = performance.now()
     const route = request.url
 
     if (request.method === 'GET' && route === '/health') {
@@ -187,7 +179,7 @@ function serve(): void {
     response.setHeader('x-gea-memory-current-peak', captureTotalMemory())
     response.setHeader('content-type', 'image/png')
     response.setHeader('content-length', String(png.length))
-    response.setHeader('x-bench-container-ms', String(clock() - started))
+    response.setHeader('x-bench-container-ms', String(performance.now() - started))
     response.end(png)
   }).listen(8080, '0.0.0.0')
 }
