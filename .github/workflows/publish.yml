@@ -29,7 +29,7 @@ jobs:
           - runner: ubuntu-24.04
             platform: linux-x64
             target: linux
-            ref: 5e8bef657527715d75520a14ee7c81e8e83d3a21
+            ref: 663eab386d2db2ee53da6a4b1040cf926c71a709
           - runner: windows-2025
             platform: win32-x64
             target: windows
