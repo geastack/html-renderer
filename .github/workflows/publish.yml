@@ -25,7 +25,7 @@ jobs:
           - runner: macos-15
             platform: darwin-arm64
             target: apple
-            ref: c54e02c25a503167f6d37fdff49bc253d4ec0001
+            ref: b084c99be52e727b6b56be86b0a79d2cdb87fe60
           - runner: ubuntu-24.04
             platform: linux-x64
             target: linux
