@@ -19,7 +19,7 @@
     "@eslint/js": "^10.0.1",
     "@geajs/core": "^1.5.1",
     "@geajs/vite-plugin": "^1.5.0",
-    "@geastack/apple": "^0.2.50",
+    "@geastack/apple": "^0.2.51",
     "@geastack/cli": "0.1.151",
     "@geastack/compiler": "1.0.103",
     "@geastack/core": "0.1.99",
